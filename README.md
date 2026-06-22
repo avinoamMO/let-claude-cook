@@ -1,10 +1,10 @@
-# Squeeze the Lemon
+# Let Claude Cook
 
 **Find hidden product opportunities in the APIs you already pay for.**
 
 You're paying for 10 APIs but only using 20% of their features. This [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill scans your entire codebase, reads the docs of every API you integrate with, and generates a ranked list of features you could build *today* — using capabilities you already have access to.
 
-Think of it like opening your fridge and figuring out what meals you can cook right now.
+Think of it like handing Claude the keys to your fridge and letting it cook up a feast from ingredients you forgot you had.
 
 ## What it does
 
@@ -14,7 +14,7 @@ Think of it like opening your fridge and figuring out what meals you can cook ri
 4. **Scores and ranks** each opportunity by your buyer personas
 5. **Outputs a beautiful HTML report** that opens in your browser
 
-The whole thing runs autonomously — you answer one question (buyer personas), then go to sleep. In the morning, you have a prioritized feature roadmap built from your existing API subscriptions.
+The whole thing runs autonomously — you answer one question (buyer personas), then let Claude cook. Come back to a prioritized feature roadmap built from your existing API subscriptions.
 
 ## Install
 
@@ -24,23 +24,23 @@ Run this from your project root:
 
 ```bash
 mkdir -p .claude/skills && curl -fsSL \
-  https://raw.githubusercontent.com/avinoamMO/squeeze-the-lemon/main/.claude/skills/squeeze-the-lemon.md \
-  -o .claude/skills/squeeze-the-lemon.md
+  https://raw.githubusercontent.com/avinoamMO/let-claude-cook/main/.claude/skills/let-claude-cook.md \
+  -o .claude/skills/let-claude-cook.md
 ```
 
 ### Manual install
 
-1. Download [`squeeze-the-lemon.md`](.claude/skills/squeeze-the-lemon.md) from this repo
-2. Place it in your project at `.claude/skills/squeeze-the-lemon.md`
+1. Download [`let-claude-cook.md`](.claude/skills/let-claude-cook.md) from this repo
+2. Place it in your project at `.claude/skills/let-claude-cook.md`
 3. That's it — Claude Code picks it up automatically
 
 ### Clone and copy
 
 ```bash
-git clone https://github.com/avinoamMO/squeeze-the-lemon.git /tmp/squeeze-the-lemon
+git clone https://github.com/avinoamMO/let-claude-cook.git /tmp/let-claude-cook
 mkdir -p .claude/skills
-cp /tmp/squeeze-the-lemon/.claude/skills/squeeze-the-lemon.md .claude/skills/
-rm -rf /tmp/squeeze-the-lemon
+cp /tmp/let-claude-cook/.claude/skills/let-claude-cook.md .claude/skills/
+rm -rf /tmp/let-claude-cook
 ```
 
 > **Note:** The `.claude/skills/` directory must be at your project root (next to your `package.json`, `go.mod`, `requirements.txt`, etc). Claude Code automatically registers any `.md` file in this directory as a slash command.
@@ -50,7 +50,7 @@ rm -rf /tmp/squeeze-the-lemon
 Open Claude Code in your project and run:
 
 ```
-/squeeze-the-lemon
+/let-claude-cook
 ```
 
 It will ask you **one question** — whether you want to define your buyer personas or let it figure them out from your codebase. After that, it runs completely hands-free.

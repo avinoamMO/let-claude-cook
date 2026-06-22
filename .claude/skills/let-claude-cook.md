@@ -1,10 +1,10 @@
-# Squeeze the Lemon
+# Let Claude Cook
 
 Find hidden product opportunities in the APIs you already pay for.
 
 ---
 
-You are running an autonomous "Squeeze the Lemon" discovery workflow.
+You are running an autonomous "Let Claude Cook" discovery workflow.
 
 The goal: find every API this product integrates with, read their docs, and brainstorm new features the team could build using capabilities they are ALREADY paying for but not leveraging. Think of it like opening the fridge and figuring out what meals you can cook with what's already there.
 
