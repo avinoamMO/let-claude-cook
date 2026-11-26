@@ -1,0 +1,14 @@
+{
+  "name": "let-claude-cook",
+  "description": "Let Claude Cook: find hidden product opportunities in the APIs you already pay for.",
+  "owner": { "name": "Avinoam M. Oltchik", "url": "https://github.com/avinoamMO" },
+  "plugins": [
+    {
+      "name": "let-claude-cook",
+      "description": "Finds product features you could build with API capabilities you already pay for, verified against docs and pricing, ranked by buyer persona.",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/avinoamMO/let-claude-cook"
+    }
+  ]
+}

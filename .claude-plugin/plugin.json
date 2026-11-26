@@ -1,0 +1,10 @@
+{
+  "name": "let-claude-cook",
+  "description": "Finds product features you could build with API capabilities you already pay for, verifies each one against the provider's docs and pricing, and ranks them by buyer persona.",
+  "version": "2.0.0",
+  "author": { "name": "Avinoam M. Oltchik", "url": "https://github.com/avinoamMO" },
+  "homepage": "https://github.com/avinoamMO/let-claude-cook",
+  "repository": "https://github.com/avinoamMO/let-claude-cook",
+  "license": "MIT",
+  "keywords": ["api", "product", "roadmap", "discovery", "opportunities"]
+}

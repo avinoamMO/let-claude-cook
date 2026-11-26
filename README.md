@@ -8,70 +8,94 @@ Think of it like handing Claude the keys to your fridge and letting it cook up a
 
 ## What it does
 
-1. **Discovers every API** your product calls (SDKs, REST calls, webhooks, env vars — all of it)
-2. **Reads their full docs** and catalogs every endpoint you're *not* using
-3. **Brainstorms concrete features** you could build with those unused capabilities
-4. **Scores and ranks** each opportunity by your buyer personas
-5. **Outputs a beautiful HTML report** that opens in your browser
+1. **Inventories every API** your product calls, with the file and line of each call site
+2. **Reads their current docs, pricing, and changelogs** and catalogs what you are *not* using
+3. **Brainstorms concrete features and savings**, each tied to a specific endpoint and a specific place in your code
+4. **Tries to kill every idea** with a skeptic pass: does the endpoint exist, is it on your plan, what does it cost, do the terms allow it
+5. **Scores the survivors** by buyer persona and effort
+6. **Writes an HTML report and a JSON file**, and can turn any opportunity into a build spec
 
-The whole thing runs autonomously — you answer one question (buyer personas), then let Claude cook. Come back to a prioritized feature roadmap built from your existing API subscriptions.
+It runs hands-free. Come back to a prioritized list of features built from the API subscriptions you already have.
 
 ## Install
 
-### One-liner (recommended)
+Requires Claude Code 2.1.275 or later.
 
-Run this from your project root:
-
-```bash
-mkdir -p .claude/skills && curl -fsSL \
-  https://raw.githubusercontent.com/avinoamMO/let-claude-cook/main/.claude/skills/let-claude-cook.md \
-  -o .claude/skills/let-claude-cook.md
+```
+/plugin install let-claude-cook --marketplace avinoamMO/let-claude-cook
 ```
 
-### Manual install
-
-1. Download [`let-claude-cook.md`](.claude/skills/let-claude-cook.md) from this repo
-2. Place it in your project at `.claude/skills/let-claude-cook.md`
-3. That's it — Claude Code picks it up automatically
-
-### Clone and copy
+Or from a terminal:
 
 ```bash
-git clone https://github.com/avinoamMO/let-claude-cook.git /tmp/let-claude-cook
-mkdir -p .claude/skills
-cp /tmp/let-claude-cook/.claude/skills/let-claude-cook.md .claude/skills/
-rm -rf /tmp/let-claude-cook
+claude plugin marketplace add avinoamMO/let-claude-cook
+claude plugin install let-claude-cook@let-claude-cook
 ```
 
-> **Note:** The `.claude/skills/` directory must be at your project root (next to your `package.json`, `go.mod`, `requirements.txt`, etc). Claude Code automatically registers any `.md` file in this directory as a slash command.
+### Without the plugin system
+
+Copy the skill into a single project. Run this from your project root:
+
+```bash
+mkdir -p .claude/skills/let-claude-cook && curl -fsSL \
+  https://raw.githubusercontent.com/avinoamMO/let-claude-cook/main/skills/cook/SKILL.md \
+  -o .claude/skills/let-claude-cook/SKILL.md
+```
+
+The command is then `/let-claude-cook` instead of `/let-claude-cook:cook`.
+
+> **Upgrading from v1?** Delete the old `.claude/skills/let-claude-cook.md` file and install again with either method above.
 
 ## Usage
 
 Open Claude Code in your project and run:
 
 ```
-/let-claude-cook
+/let-claude-cook:cook
 ```
 
-It will ask you **one question** — whether you want to define your buyer personas or let it figure them out from your codebase. After that, it runs completely hands-free.
+It infers your buyer personas from the product and states them at the top of the report. To supply your own:
 
-The output lands at `tasks/api-opportunities.html` and opens in your browser automatically.
+```
+/let-claude-cook:cook personas: agency owner who bills by retainer, in-house comms lead
+```
 
-**Tip:** Run it at the end of the day. Depending on how many APIs you use, it takes 10-30 minutes. Come back to a full feature roadmap in the morning.
+The outputs land in `tasks/`:
+
+- `api-opportunities.html` opens in your browser
+- `api-opportunities.json` holds the same data for tooling and for the next run
+
+**Turn an idea into a spec.** Pick any opportunity by its number or name:
+
+```
+/let-claude-cook:cook spec 3
+```
+
+This writes `tasks/spec-<name>.md` with the API call, a file manifest, failure handling, and testable acceptance criteria. It does not implement anything.
+
+**Run it again later.** API providers ship constantly. A re-run reads the previous JSON and marks what is new.
+
+Depending on how many APIs you use, a run takes roughly 10 to 30 minutes.
 
 ## What you get
 
-A single self-contained HTML report with:
-
 | Section | What's in it |
 |---------|-------------|
-| **Executive Summary** | Total APIs found, untapped capabilities, top 3 quick wins |
-| **API Inventory** | Every API you use and what you currently do with it |
-| **Untapped Capabilities** | What each API offers that you're not using |
-| **Ranked Opportunities** | Scored feature ideas sorted by buyer persona value |
-| **Quick Wins** | Low-effort + high-impact features you could ship this week |
+| **Summary** | Services found, opportunities that survived verification, top quick wins, personas used |
+| **Quick wins** | Small effort, high value, and included in your plan |
+| **Ranked opportunities** | Each with endpoint, doc link, where it attaches in your code, cost, per-persona scores with reasons |
+| **Savings** | Services you pay for but barely call, overlapping vendors, calls that have a cheaper bulk or webhook variant |
+| **Service inventory** | Every API, what you use today with call sites, and what is untapped |
+| **Considered and rejected** | Ideas that failed verification, and why |
 
-Each opportunity includes the specific API endpoint(s) it would use, per-persona scores (color-coded), and an effort estimate (S/M/L).
+Every opportunity carries a commercial status so "already paying for" is checked instead of assumed:
+
+| Status | Meaning |
+|--------|---------|
+| **included** | On the plan you appear to be on, no extra charge |
+| **metered** | Available, billed per call. The unit price is shown. |
+| **upgrade** | Needs a higher tier or add-on |
+| **unknown** | Docs or your plan could not be determined |
 
 ## How it works
 
@@ -79,20 +103,25 @@ Each opportunity includes the specific API endpoint(s) it would use, per-persona
 Your Codebase
      |
      v
-[1. API Discovery] -----> loop through imports, env vars, HTTP calls,
-     |                     SDKs, webhooks, configs until exhaustive
+[1. Inventory]   ----> SDKs, env vars, HTTP calls, webhooks, configs,
+     |                 with file:line for every call site
      v
-[2. Doc Research]  -----> fetch full API docs for each service,
-     |                     catalog ALL available endpoints
+[2. Research]    ----> one agent per service reads docs, pricing,
+     |                 and changelog in parallel
      v
-[3. Brainstorm]    -----> match unused capabilities to concrete
-     |                     product features (specific, not generic)
+[3. Brainstorm]  ----> features and savings, each tied to an
+     |                 endpoint and a place in your code
      v
-[4. Score & Rank]  -----> rate each idea by buyer persona value
-     |                     + estimate effort (S/M/L)
+[4. Skeptic]     ----> a fresh agent tries to refute each idea
+     |
      v
-[5. HTML Report]   -----> styled, color-coded, opens in browser
+[5. Score]       ----> value = strongest persona fit, vs effort
+     |
+     v
+[6. Report]      ----> HTML + JSON, then optional build spec
 ```
+
+Scores are not averaged across personas. A feature one buyer would pay for and another ignores is a strong feature, and an average would bury it.
 
 ## Why this works
 
@@ -120,13 +149,16 @@ The skill is language and framework agnostic. It searches for API integrations u
 ## FAQ
 
 **Q: Does it send my code anywhere?**
-A: No. The skill runs locally in Claude Code. It reads your files and uses web search to fetch public API documentation. Your code never leaves your machine (beyond what Claude Code normally does).
+A: No. The skill runs locally in Claude Code. It reads your files and uses web search to fetch public API documentation. Search queries contain vendor and endpoint names only, and secret values are never read. Your code never leaves your machine (beyond what Claude Code normally does).
 
 **Q: What if I have 50 APIs?**
 A: It'll take longer but it handles it. The discovery loop is designed to be exhaustive. Budget 30-45 minutes for large codebases.
 
 **Q: Can I customize the buyer personas?**
-A: Yes — it asks you at the start. You can provide your own personas or let it infer them from your codebase (landing pages, pricing, docs, etc).
+A: Yes. Pass them as an argument. Otherwise it infers them from your codebase (landing pages, pricing, docs) and shows them at the top of the report.
+
+**Q: How does it know what plan I'm on?**
+A: It looks for hints in your code and config, such as tier names and rate-limit constants. When it cannot tell, it says which tier a capability needs and marks the status as unknown.
 
 **Q: What if an API's docs aren't publicly available?**
 A: It'll note what it couldn't access and work with what it found. You can always re-run after adding notes about private APIs.
