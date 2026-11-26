@@ -32,7 +32,7 @@ Build a complete list of external services the product calls. Come at it from se
 - inbound webhook handlers and OAuth flows
 - infrastructure files, CI config, and docs that mention a vendor
 
-For each service record: what the product uses it for, exactly which endpoints, SDK methods, or features are called, and a `file:line` for each call site. The call sites are the evidence for everything that follows, so collect them carefully. Also note any hint about the plan the team is on: tier names in config, rate-limit constants, feature flags, comments, billing code.
+For each service record: what the product uses it for, exactly which endpoints, SDK methods, or features are called, and a `file:line` for each call site. The call sites are the evidence for everything that follows, so collect them carefully. Also note any hint about the plan the team is on: tier names in config, rate-limit constants, feature flags, comments, billing code. And note anything that indicates how heavily each service is used: call frequency implied by cron schedules and request paths, batch sizes, quota or usage counters, caching in front of the call, seat counts.
 
 Before moving on, ask what a pass like this typically misses: services called only from scripts or cron jobs, vendors reached through a proxy or internal wrapper, analytics and monitoring loaded from the frontend, a second repo or service directory. Check those.
 
@@ -60,6 +60,8 @@ For every capability, capture the doc URL and its commercial status:
 - **upgrade**: requires a higher tier or an add-on. Record which.
 - **unknown**: the docs do not say, or the team's plan cannot be determined
 
+While on the pricing page, record the provider's plan ladder: each tier's price, its included quota, its overage rate, and the features that are gated to it. Step 3 needs this to judge whether the team is on the right plan.
+
 "Already paying for" is the whole promise of this report, so do not assume it. When the plan cannot be determined from the code, say which tier the capability needs and leave the status as unknown rather than guessing.
 
 If web access is unavailable, say so prominently in the report and mark every capability as unverified, drawn from model knowledge with a possibly outdated view of the API.
@@ -77,6 +79,15 @@ Look for savings as well as features, since they are often the fastest win:
 - one-at-a-time or polling patterns where a bulk or webhook variant would cut the bill
 - a paid service whose job another service already in the stack includes for free
 
+Then check plan fit for each paid service, comparing how the product uses it against the plan ladder you recorded:
+
+- **over-provisioned**: the usage and the features actually called would fit a cheaper tier
+- **under-provisioned**: usage likely exceeds the included quota, so the team pays overage that a higher tier or a committed-use plan would undercut
+- **wrong shape**: pay-as-you-go where a subscription is cheaper at this volume, or the reverse, or monthly billing where an annual discount applies
+- **paying for a gated feature that is never called**: the only reason to be on this tier is a feature the code does not use
+
+State the recommended plan, the estimated monthly difference, and the evidence. Usage volume can rarely be read precisely from code, so give the volume assumption you used and the break-even point, and tell the reader which number to check in the provider's billing dashboard to confirm. If neither the current plan nor the volume can be estimated, say what to look up rather than recommending a change.
+
 Each opportunity names the exact endpoint or feature it relies on, the doc URL, and where in the codebase it would attach.
 
 ## 4. Try to kill each idea
@@ -88,6 +99,8 @@ Before ranking, challenge every opportunity as a skeptical staff engineer would.
 - Do the provider's terms allow this use, especially displaying, storing, or reselling the data?
 - Does the product already do this somewhere you missed?
 - Is the commercial status right, and what would it cost per month at realistic volume?
+
+Put plan-fit recommendations through the same challenge: is the pricing current, does the cheaper tier drop a feature or limit the product depends on, and does the saving survive a different but plausible volume?
 
 Drop what fails, correct what was partly wrong, and keep the casualties. A short "considered and rejected" list with the reason for each shows the reader the survivors were tested and saves them from re-proposing dead ideas.
 
@@ -109,14 +122,14 @@ Rank by value, then by lower effort, then by better commercial status. A **quick
 
 Write two files. Create `tasks/` if needed.
 
-**`tasks/api-opportunities.json`** is the machine-readable record: run date, personas, the service inventory with call sites, each opportunity with a stable id (a slug of its name), endpoints, doc URLs, commercial status, monthly cost estimate, persona scores with reasons, value, effort, and attachment point, plus the savings and the rejected ideas. If a previous file existed, set `"new": true` on opportunities whose id was not in it, and carry forward a `"firstSeen"` date for the rest.
+**`tasks/api-opportunities.json`** is the machine-readable record: run date, personas, the service inventory with call sites, each opportunity with a stable id (a slug of its name), endpoints, doc URLs, commercial status, monthly cost estimate, persona scores with reasons, value, effort, and attachment point, plus the savings, the plan-fit findings, and the rejected ideas. If a previous file existed, set `"new": true` on opportunities whose id was not in it, and carry forward a `"firstSeen"` date for the rest.
 
 **`tasks/api-opportunities.html`** is the report a person reads. Make it a single self-contained file with no external requests, readable in light and dark mode and on a phone. Lead with what the reader should do, then let them drill down:
 
 1. **Summary**: services found, opportunities that survived verification, how many were rejected, and the top three quick wins. Show the personas used and whether they were supplied or inferred. On a re-run, say what is new since last time.
 2. **Quick wins**: the cards a team could ship this week.
 3. **Ranked opportunities**: each with name, a two-sentence description, the endpoint and a link to its docs, where it attaches in the code, commercial status with cost, per-persona scores with reasons, value, and effort. Mark new ones on a re-run.
-4. **Savings**: unused, redundant, or inefficiently called services, with the estimated saving.
+4. **Savings**: unused, redundant, or inefficiently called services, with the estimated saving, followed by a plan-fit table: service, apparent current plan, recommended plan, estimated monthly difference, the volume assumption behind it, and what to check in the billing dashboard.
 5. **Service inventory**: each service, what it is used for today with call sites, and its untapped capabilities.
 6. **Considered and rejected**: each dropped idea and why.
 7. **How to read this**: a short note on what was verified against live docs, what could not be verified, and the plan assumptions made.

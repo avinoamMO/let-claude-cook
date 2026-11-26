@@ -11,9 +11,10 @@ Think of it like handing Claude the keys to your fridge and letting it cook up a
 1. **Inventories every API** your product calls, with the file and line of each call site
 2. **Reads their current docs, pricing, and changelogs** and catalogs what you are *not* using
 3. **Brainstorms concrete features and savings**, each tied to a specific endpoint and a specific place in your code
-4. **Tries to kill every idea** with a skeptic pass: does the endpoint exist, is it on your plan, what does it cost, do the terms allow it
-5. **Scores the survivors** by buyer persona and effort
-6. **Writes an HTML report and a JSON file**, and can turn any opportunity into a build spec
+4. **Checks plan fit** for each paid vendor: over-provisioned, under-provisioned, or on the wrong billing shape for your usage
+5. **Tries to kill every idea** with a skeptic pass: does the endpoint exist, is it on your plan, what does it cost, do the terms allow it
+6. **Scores the survivors** by buyer persona and effort
+7. **Writes an HTML report and a JSON file**, and can turn any opportunity into a build spec
 
 It runs hands-free. Come back to a prioritized list of features built from the API subscriptions you already have.
 
@@ -85,6 +86,7 @@ Depending on how many APIs you use, a run takes roughly 10 to 30 minutes.
 | **Quick wins** | Small effort, high value, and included in your plan |
 | **Ranked opportunities** | Each with endpoint, doc link, where it attaches in your code, cost, per-persona scores with reasons |
 | **Savings** | Services you pay for but barely call, overlapping vendors, calls that have a cheaper bulk or webhook variant |
+| **Plan fit** | For each paid service: the plan you appear to be on, the plan your usage suggests, the estimated monthly difference, and what to confirm in the billing dashboard |
 | **Service inventory** | Every API, what you use today with call sites, and what is untapped |
 | **Considered and rejected** | Ideas that failed verification, and why |
 
